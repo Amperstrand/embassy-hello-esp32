@@ -1,0 +1,252 @@
+export global HardwareGlobals {
+    in-out property <string> led-color: "RED";
+    in property <int> light-value: 0;
+    in property <bool> boot-pressed: false;
+    in property <bool> amp-active: false;
+    in property <string> touch-pos: "idle";
+    in property <int> tap-count: 0;
+    callback led-color-changed(string);
+    callback toggle-amp();
+}
+
+component ColorButton inherits Rectangle {
+    in property <color> btn-color: black;
+    in property <string> color-name: "";
+    in property <bool> selected: false;
+
+    width: 28px;
+    height: 28px;
+    background: btn-color;
+    border-radius: 4px;
+    border-width: selected ? 2px : 1px;
+    border-color: selected ? #00ffff : #555555;
+
+    TouchArea {
+        clicked => {
+            HardwareGlobals.led-color-changed(root.color-name);
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    width: 320px;
+    height: 480px;
+    background: #0a0a12;
+
+    VerticalLayout {
+        padding: 4px;
+        spacing: 4px;
+
+        Rectangle {
+            height: 32px;
+            background: #001a0a;
+            border-radius: 4px;
+
+            Text {
+                text: "ESP32-3248S035 Slint Demo";
+                font-size: 14px;
+                color: white;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #0a3233;
+        }
+
+        VerticalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 8px;
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "RGB LED:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Rectangle {
+                    width: 16px;
+                    height: 16px;
+                    border-radius: 8px;
+                    background: HardwareGlobals.led-color == "RED" ? #ff0000 :
+                                HardwareGlobals.led-color == "GREEN" ? #00ff00 :
+                                HardwareGlobals.led-color == "BLUE" ? #0000ff :
+                                HardwareGlobals.led-color == "YELLOW" ? #ffff00 :
+                                HardwareGlobals.led-color == "CYAN" ? #00ffff :
+                                HardwareGlobals.led-color == "MAGENTA" ? #ff00ff :
+                                HardwareGlobals.led-color == "WHITE" ? #ffffff : #333333;
+                    y: 3px;
+                }
+                Text {
+                    text: " " + HardwareGlobals.led-color;
+                    font-size: 13px;
+                    color: #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "Light ADC:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Text {
+                    text: HardwareGlobals.light-value + " / 4095";
+                    font-size: 13px;
+                    color: #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                height: 10px;
+                background: #0a1a0a;
+                border-radius: 3px;
+
+                Rectangle {
+                    height: parent.height;
+                    width: parent.width * HardwareGlobals.light-value / 4095;
+                    background: #005014;
+                    border-radius: 3px;
+                }
+            }
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "Boot BTN:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Text {
+                    text: HardwareGlobals.boot-pressed ? "PRESSED" : "RELEASED";
+                    font-size: 13px;
+                    color: HardwareGlobals.boot-pressed ? #ff4444 : #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "P4 Amp:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Text {
+                    text: HardwareGlobals.amp-active ? "ACTIVE" : "OFF";
+                    font-size: 13px;
+                    color: HardwareGlobals.amp-active ? #00ff00 : #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "Touch:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Text {
+                    text: HardwareGlobals.touch-pos;
+                    font-size: 13px;
+                    color: #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                height: 22px;
+                Text {
+                    text: "Taps:";
+                    font-size: 13px;
+                    color: #aaaaaa;
+                    vertical-alignment: center;
+                    width: 80px;
+                }
+                Text {
+                    text: HardwareGlobals.tap-count;
+                    font-size: 13px;
+                    color: #00ffff;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #0a3233;
+        }
+
+        Text {
+            text: "LED Color (tap):";
+            font-size: 12px;
+            color: #666666;
+            height: 16px;
+        }
+
+        HorizontalLayout {
+            height: 32px;
+            spacing: 4px;
+            alignment: center;
+
+            ColorButton { btn-color: #1a0a0a; color-name: "OFF"; selected: HardwareGlobals.led-color == "OFF"; }
+            ColorButton { btn-color: #ff0000; color-name: "RED"; selected: HardwareGlobals.led-color == "RED"; }
+            ColorButton { btn-color: #00ff00; color-name: "GREEN"; selected: HardwareGlobals.led-color == "GREEN"; }
+            ColorButton { btn-color: #0000ff; color-name: "BLUE"; selected: HardwareGlobals.led-color == "BLUE"; }
+            ColorButton { btn-color: #ffff00; color-name: "YELLOW"; selected: HardwareGlobals.led-color == "YELLOW"; }
+            ColorButton { btn-color: #00ffff; color-name: "CYAN"; selected: HardwareGlobals.led-color == "CYAN"; }
+            ColorButton { btn-color: #ff00ff; color-name: "MAGENTA"; selected: HardwareGlobals.led-color == "MAGENTA"; }
+            ColorButton { btn-color: #ffffff; color-name: "WHITE"; selected: HardwareGlobals.led-color == "WHITE"; }
+        }
+
+        Rectangle {
+            height: 40px;
+            background: #001218;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: #00cccc;
+
+            TouchArea {
+                clicked => {
+                    HardwareGlobals.toggle-amp();
+                }
+            }
+
+            Text {
+                text: HardwareGlobals.amp-active ? "AMP OFF" : "AMP ON";
+                font-size: 14px;
+                color: white;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        Text {
+            text: "Touch LED chips to change color";
+            font-size: 10px;
+            color: #334433;
+            horizontal-alignment: center;
+            height: 14px;
+        }
+    }
+}

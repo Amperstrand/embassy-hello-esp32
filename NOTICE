@@ -1,0 +1,49 @@
+ESP32-3248S035 Embassy Rust Hardware Showcase
+=============================================
+
+This project is a hardware showcase and experimentation demo for the
+ESP32-3248S035C ("Cheap Yellow Display") board, built with Rust and Embassy.
+
+LICENSING
+---------
+
+This project uses a dual-licensing structure:
+
+1. Original code (src/bin/main.rs, src/lib.rs) — MIT/Apache-2.0 dual license.
+   You may use, copy, modify, and distribute this code under either the MIT
+   License or the Apache License 2.0, at your option.
+
+2. Slint GUI code (src/bin/main_slint.rs, ui/dashboard.slint, build.rs Slint
+   sections) — GNU General Public License v3.0 (GPLv3).
+   This is required because Slint's royalty-free license excludes embedded
+   devices. Using Slint on bare-metal ESP32 requires the GPLv3-licensed version.
+   See https://slint.dev/licensing for details.
+
+3. Local patches (patches/chrono/) — Derived from chrono v0.4.38 by the chrono
+   contributors. chrono is dual-licensed under MIT/Apache-2.0. Our patches
+   contain only minor type annotation fixes for the Xtensa no_std toolchain and
+   remain under the original chrono license.
+
+BINARY DISTRIBUTION
+--------------------
+
+When building the `embassy-hello-slint` binary (with the `slint-ui` feature),
+the resulting binary is GPLv3 because it links against Slint's GPLv3-licensed
+code. Distribution of such binaries must comply with GPLv3 terms, including
+providing corresponding source code.
+
+The `embassy-hello` binary (without `slint-ui` feature) does not include Slint
+and remains under MIT/Apache-2.0.
+
+THIRD-PARTY DEPENDENCIES
+-------------------------
+
+This project depends on numerous Rust crates, each under their own license.
+See Cargo.lock for the full dependency tree. Key dependencies:
+
+- embassy (MIT/Apache-2.0) — Async framework for embedded
+- esp-hal (MIT/Apache-2.0) — ESP32 hardware abstraction
+- slint (GPLv3) — GUI toolkit (optional, behind `slint-ui` feature)
+- mipidsi (MIT/Apache-2.0) — MIPI DSI display driver
+- embedded-graphics (MIT/Apache-2.0) — 2D graphics library
+- chrono (MIT/Apache-2.0) — Date/time library (with local patches)

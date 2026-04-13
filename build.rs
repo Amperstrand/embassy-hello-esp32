@@ -2,6 +2,15 @@ fn main() {
     linker_be_nice();
     // make sure linkall.x is the last linker script (otherwise might cause problems with flip-link)
     println!("cargo:rustc-link-arg=-Tlinkall.x");
+
+    #[cfg(feature = "slint-ui")]
+    slint_build::compile_with_config(
+        "ui/dashboard.slint",
+        slint_build::CompilerConfiguration::new()
+            .with_style("fluent-dark".to_string())
+            .embed_resources(slint_build::EmbedResourcesKind::EmbedForSoftwareRenderer),
+    )
+    .expect("Slint build failed");
 }
 
 fn linker_be_nice() {

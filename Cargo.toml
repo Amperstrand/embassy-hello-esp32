@@ -4,9 +4,17 @@ name         = "embassy-hello"
 rust-version = "1.88"
 version      = "0.1.0"
 
+[features]
+slint-ui = ["dep:slint", "esp-alloc"]
+
 [[bin]]
 name = "embassy-hello"
 path = "./src/bin/main.rs"
+
+[[bin]]
+name = "embassy-hello-slint"
+path = "./src/bin/main_slint.rs"
+required-features = ["slint-ui"]
 
 [dependencies]
 esp-hal = { version = "~1.0", features = ["esp32", "log-04", "unstable"] }
@@ -30,14 +38,20 @@ mipidsi          = "0.10.0"
 critical-section = "1.2.0"
 static_cell      = "2.1.1"
 
+slint = { version = "1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software"], optional = true }
+
+[build-dependencies]
+slint-build = "1"
+
+[patch.crates-io]
+chrono = { path = "patches/chrono" }
+
 
 [profile.dev]
-# Rust debug is too slow.
-# For debug builds always builds with some optimization
 opt-level = "s"
 
 [profile.release]
-codegen-units    = 1     # LLVM can perform better optimizations using a single thread
+codegen-units    = 1
 debug            = 2
 debug-assertions = false
 incremental      = false
