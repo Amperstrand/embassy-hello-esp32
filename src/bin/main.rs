@@ -314,7 +314,7 @@ where
 
 fn led_chip_fill(color: LedColor) -> Rgb565 {
     match color {
-        LedColor::Off => Rgb565::new(4, 4, 4),
+        LedColor::Off => Rgb565::new(12, 4, 4),
         LedColor::Red => Rgb565::RED,
         LedColor::Green => Rgb565::GREEN,
         LedColor::Blue => Rgb565::BLUE,
@@ -332,12 +332,34 @@ where
     for (idx, color) in led_palette().into_iter().enumerate() {
         let rect = color_chip_rect(idx);
         let selected_chip = color == selected;
+        let is_off = color == LedColor::Off;
         let style = PrimitiveStyleBuilder::new()
             .fill_color(led_chip_fill(color))
-            .stroke_color(if selected_chip { Rgb565::CYAN } else { Rgb565::WHITE })
+            .stroke_color(if selected_chip { Rgb565::CYAN } else if is_off { Rgb565::RED } else { Rgb565::WHITE })
             .stroke_width(if selected_chip { 3 } else { 1 })
             .build();
         rect.into_styled(style).draw(display).ok();
+    }
+}
+
+fn draw_light_bar<D>(display: &mut D, adc_value: u16)
+where
+    D: DrawTarget<Color = Rgb565>,
+{
+    let bar_x = 12i32;
+    let bar_y = 174i32;
+    let bar_max_w = 296u32;
+    let bar_h = 8u32;
+    let ratio = adc_value as u32 * bar_max_w / 4095;
+    Rectangle::new(Point::new(bar_x, bar_y), Size::new(bar_max_w, bar_h))
+        .into_styled(PrimitiveStyle::with_fill(Rgb565::new(6, 18, 6)))
+        .draw(display)
+        .ok();
+    if ratio > 0 {
+        Rectangle::new(Point::new(bar_x, bar_y), Size::new(ratio, bar_h))
+            .into_styled(PrimitiveStyle::with_fill(Rgb565::new(0, 80, 20)))
+            .draw(display)
+            .ok();
     }
 }
 
@@ -427,6 +449,7 @@ where
     let mut light_line: String<48> = String::new();
     let _ = write!(light_line, "{} / 4095", state.light_adc);
     draw_status_row(display, "Light ADC", light_line.as_str(), 168);
+    draw_light_bar(display, state.light_adc);
 
     draw_status_row(
         display,
@@ -531,6 +554,7 @@ async fn display_task(
                         let _ = write!(light_line, "{} / 4095", state.light_adc);
                         clear_row(&mut display, 168);
                         draw_status_row(&mut display, "Light ADC", light_line.as_str(), 168);
+                        draw_light_bar(&mut display, state.light_adc);
                     }
 
                     if prev.boot_pressed != state.boot_pressed {
